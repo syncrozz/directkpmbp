@@ -306,21 +306,21 @@ export const LecturerTimetableHub: React.FC<LecturerTimetableHubProps> = ({
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
         {/* LEFT COLUMN: Lecturer Picker List (5 cols) */}
         <div className="lg:col-span-5 space-y-4">
-          <div className="glass-panel rounded-3xl p-4 md:p-5 border border-white/60 shadow-xs space-y-3">
+          <div className="glass-panel rounded-2xl lg:rounded-3xl p-3 sm:p-4 md:p-5 border border-white/60 shadow-xs space-y-2 lg:space-y-3">
             <div className="flex items-center justify-between px-1">
-              <span className="text-xs font-bold text-slate-500 uppercase tracking-wider">
+              <span className="text-[11px] lg:text-xs font-bold text-slate-500 uppercase tracking-wider">
                 Senarai Pensyarah {filteredStaff.length}
               </span>
             </div>
 
             {isLoading ? (
-              <div className="py-12 text-center space-y-3">
-                <div className="w-8 h-8 border-3 border-rose-600 border-t-transparent rounded-full animate-spin mx-auto" />
+              <div className="py-6 lg:py-12 text-center space-y-2.5 lg:space-y-3">
+                <div className="w-7 h-7 lg:w-8 lg:h-8 border-3 border-rose-600 border-t-transparent rounded-full animate-spin mx-auto" />
                 <p className="text-xs font-semibold text-slate-500">Menghubungkan ke arkib jadual pensyarah...</p>
               </div>
             ) : filteredStaff.length === 0 ? (
-              <div className="py-10 px-4 text-center space-y-3 bg-slate-50/60 rounded-2xl border border-dashed border-slate-200">
-                <AlertCircle className="w-8 h-8 text-amber-500 mx-auto" />
+              <div className="py-6 lg:py-10 px-4 text-center space-y-2.5 lg:space-y-3 bg-slate-50/60 rounded-2xl border border-dashed border-slate-200">
+                <AlertCircle className="w-7 h-7 lg:w-8 lg:h-8 text-amber-500 mx-auto" />
                 <div className="space-y-1">
                   <h4 className="text-sm font-bold text-slate-800">Tiada Pensyarah Ditemui</h4>
                   <p className="text-xs text-slate-500 max-w-xs mx-auto">
@@ -342,7 +342,7 @@ export const LecturerTimetableHub: React.FC<LecturerTimetableHubProps> = ({
                 )}
               </div>
             ) : (
-              <div className="space-y-2 max-h-[640px] overflow-y-auto pr-1 scrollbar-thin scrollbar-thumb-slate-200">
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 gap-1.5 lg:gap-2 max-h-[175px] sm:max-h-[200px] lg:max-h-[640px] overflow-y-auto pr-1 scrollbar-thin scrollbar-thumb-slate-200">
                 {filteredStaff.map((staff) => {
                   const id = (staff.ID || staff.staff_id || '').toUpperCase().trim();
                   const isSelected = selectedStaff && (selectedStaff.ID || selectedStaff.staff_id || '').toUpperCase().trim() === id;
@@ -353,7 +353,7 @@ export const LecturerTimetableHub: React.FC<LecturerTimetableHubProps> = ({
                       key={id || staff.Nama}
                       type="button"
                       onClick={() => handleSelectLecturer(staff)}
-                      className={`w-full p-3 rounded-2xl text-left transition-all border flex items-center gap-3 cursor-pointer group ${
+                      className={`w-full p-2 lg:p-3 rounded-xl lg:rounded-2xl text-left transition-all border flex items-center gap-2.5 lg:gap-3 cursor-pointer group ${
                         isSelected
                           ? 'bg-gradient-to-r from-rose-500 to-pink-600 text-white border-transparent shadow-md shadow-rose-200 ring-2 ring-rose-400/50'
                           : 'bg-white hover:bg-rose-50/50 border-slate-200/80 hover:border-rose-300 text-slate-800 shadow-2xs'
@@ -361,13 +361,13 @@ export const LecturerTimetableHub: React.FC<LecturerTimetableHubProps> = ({
                     >
                       {/* Avatar */}
                       <div className="shrink-0">
-                        <StaffAvatar staff={staff} sizeClassName="w-10 h-10 rounded-xl" textSizeClassName="text-xs" ringClassName="ring-1 ring-rose-200" />
+                        <StaffAvatar staff={staff} sizeClassName="w-9 h-9 lg:w-10 lg:h-10 rounded-xl" textSizeClassName="text-xs" ringClassName="ring-1 ring-rose-200" />
                       </div>
 
                       {/* Info */}
-                      <div className="flex-1 min-w-0 space-y-0.5">
+                      <div className="flex-1 min-w-0 space-y-0 lg:space-y-0.5">
                         <div className="flex items-center justify-between gap-1.5">
-                          <span className={`font-mono text-[11px] font-black px-1.5 py-0.5 rounded-md ${
+                          <span className={`font-mono text-[10px] lg:text-[11px] font-black px-1.5 py-0.5 rounded-md ${
                             isSelected ? 'bg-white/20 text-white' : 'bg-slate-100 text-slate-700'
                           }`}>
                             {id}
@@ -376,11 +376,11 @@ export const LecturerTimetableHub: React.FC<LecturerTimetableHubProps> = ({
                           {hasTimetable ? (
                             <span
                               title="Jadual Waktu Tersedia"
-                              className={`inline-flex items-center justify-center p-1 rounded-md ${
+                              className={`inline-flex items-center justify-center p-0.5 lg:p-1 rounded-md ${
                                 isSelected ? 'bg-emerald-400/30 text-white' : 'bg-emerald-50 text-emerald-700 border border-emerald-200/60'
                               }`}
                             >
-                              <CheckCircle2 className="w-3.5 h-3.5 shrink-0" />
+                              <CheckCircle2 className="w-3 h-3 lg:w-3.5 lg:h-3.5 shrink-0" />
                             </span>
                           ) : (
                             <span className={`text-[10px] font-semibold px-1.5 py-0.5 rounded-md ${
@@ -397,7 +397,7 @@ export const LecturerTimetableHub: React.FC<LecturerTimetableHubProps> = ({
                           {getShortName(staff.Nama)}
                         </h4>
 
-                        <p className={`text-[11px] truncate ${
+                        <p className={`text-[10px] lg:text-[11px] truncate ${
                           isSelected ? 'text-rose-100' : 'text-slate-500'
                         }`}>
                           {staff.DepartmentID || staff.Unit || staff.Jawatan || 'Akademik'}
@@ -414,7 +414,7 @@ export const LecturerTimetableHub: React.FC<LecturerTimetableHubProps> = ({
             )}
 
             {/* Source footer note */}
-            <div className="pt-2 border-t border-slate-100 flex items-center justify-between text-[11px] text-slate-400">
+            <div className="pt-1.5 lg:pt-2 border-t border-slate-100 flex items-center justify-between text-[10px] lg:text-[11px] text-slate-400">
               <span className="inline-flex items-center gap-1">
                 <span className="w-1.5 h-1.5 rounded-full bg-rose-500" />
                 Arkib Jadual Pensyarah

@@ -432,21 +432,21 @@ export const StudentTimetableHub: React.FC<StudentTimetableHubProps> = ({
         <div className="lg:col-span-5 space-y-4">
 
           {/* Results List */}
-          <div className="glass-panel rounded-3xl p-4 md:p-5 border border-white/60 shadow-xs space-y-3">
+          <div className="glass-panel rounded-2xl lg:rounded-3xl p-3 sm:p-4 md:p-5 border border-white/60 shadow-xs space-y-2 lg:space-y-3">
             <div className="flex items-center justify-between px-1">
-              <span className="text-xs font-bold text-slate-500 uppercase tracking-wider">
+              <span className="text-[11px] lg:text-xs font-bold text-slate-500 uppercase tracking-wider">
                 Senarai Kelas {filteredTimetables.length}
               </span>
             </div>
 
             {isLoading ? (
-              <div className="py-12 text-center space-y-3">
-                <div className="w-8 h-8 border-3 border-indigo-600 border-t-transparent rounded-full animate-spin mx-auto" />
+              <div className="py-6 lg:py-12 text-center space-y-2.5 lg:space-y-3">
+                <div className="w-7 h-7 lg:w-8 lg:h-8 border-3 border-indigo-600 border-t-transparent rounded-full animate-spin mx-auto" />
                 <p className="text-xs font-semibold text-slate-500">Menghubungkan ke arkib GitHub...</p>
               </div>
             ) : filteredTimetables.length === 0 ? (
-              <div className="py-10 px-4 text-center space-y-3 bg-slate-50/60 rounded-2xl border border-dashed border-slate-200">
-                <AlertCircle className="w-8 h-8 text-amber-500 mx-auto" />
+              <div className="py-6 lg:py-10 px-4 text-center space-y-2.5 lg:space-y-3 bg-slate-50/60 rounded-2xl border border-dashed border-slate-200">
+                <AlertCircle className="w-7 h-7 lg:w-8 lg:h-8 text-amber-500 mx-auto" />
                 <div className="space-y-1">
                   <h4 className="text-sm font-bold text-slate-800">Tiada Jadual Ditemui</h4>
                   <p className="text-xs text-slate-500 max-w-xs mx-auto">
@@ -464,7 +464,7 @@ export const StudentTimetableHub: React.FC<StudentTimetableHubProps> = ({
                 )}
               </div>
             ) : (
-              <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-2 xl:grid-cols-3 gap-2.5 max-h-[600px] overflow-y-auto pr-1">
+              <div className="grid grid-cols-3 sm:grid-cols-4 lg:grid-cols-2 xl:grid-cols-3 gap-2 lg:gap-2.5 max-h-[168px] sm:max-h-[195px] lg:max-h-[600px] overflow-y-auto pr-1">
                 {filteredTimetables.map((item) => {
                   const isSelected = selectedTimetable?.classCode === item.classCode;
                   const theme = getSemesterTheme(item.semester, item.classCode);
@@ -473,15 +473,15 @@ export const StudentTimetableHub: React.FC<StudentTimetableHubProps> = ({
                       key={item.classCode}
                       type="button"
                       onClick={() => handleSelectClass(item)}
-                      className={`p-3 rounded-2xl text-left transition-all border cursor-pointer group flex flex-col justify-between relative overflow-hidden ${
+                      className={`p-2 sm:p-2.5 lg:p-3 rounded-xl lg:rounded-2xl text-left transition-all border cursor-pointer group flex flex-col justify-between relative overflow-hidden ${
                         isSelected
                           ? theme.cardSelected
                           : theme.cardUnselected
                       }`}
                     >
-                      <div className="flex items-center justify-between w-full mb-1">
+                      <div className="flex items-center justify-between w-full mb-0.5 lg:mb-1">
                         <span
-                          className={`text-[10px] font-extrabold uppercase px-1.5 py-0.5 rounded-md ${
+                          className={`text-[9px] lg:text-[10px] font-extrabold uppercase px-1.5 py-0.5 rounded-md ${
                             isSelected
                               ? theme.pillSelected
                               : theme.pillUnselected
@@ -497,10 +497,10 @@ export const StudentTimetableHub: React.FC<StudentTimetableHubProps> = ({
                       </div>
 
                       <div className="space-y-0.5">
-                        <h4 className="font-mono font-extrabold text-base tracking-tight leading-tight">
+                        <h4 className="font-mono font-extrabold text-sm lg:text-base tracking-tight leading-tight">
                           {item.classCode}
                         </h4>
-                        <p className={`text-[11px] font-bold ${isSelected ? theme.semesterTextSelected : theme.semesterTextUnselected}`}>
+                        <p className={`text-[10px] lg:text-[11px] font-bold ${isSelected ? theme.semesterTextSelected : theme.semesterTextUnselected}`}>
                           {item.semester}
                         </p>
                       </div>
@@ -511,7 +511,7 @@ export const StudentTimetableHub: React.FC<StudentTimetableHubProps> = ({
             )}
 
             {/* Source footer note */}
-            <div className="pt-2 border-t border-slate-100 flex items-center justify-between text-[11px] text-slate-400">
+            <div className="pt-1.5 lg:pt-2 border-t border-slate-100 flex items-center justify-between text-[10px] lg:text-[11px] text-slate-400">
               <span className="inline-flex items-center gap-1">
                 <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
                 Arkib Jadual Pelajar
