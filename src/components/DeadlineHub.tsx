@@ -994,11 +994,16 @@ export const DeadlineHub: React.FC<DeadlineHubProps> = ({
                   attachmentsCount > 0;
                 const isMenuOpen = openMenuId === record.id;
                 const isLinkCopied = copiedLinkId === record.id;
+                const isExpired = displayStatus === 'EXPIRED';
 
                 return (
                   <article
                     key={record.id}
-                    className={`glass-card relative rounded-2xl p-4 sm:p-5 border border-slate-200/80 bg-white/95 flex flex-col justify-between gap-4 shadow-2xs ${
+                    className={`glass-card relative rounded-2xl p-4 sm:p-5 border flex flex-col justify-between gap-4 shadow-2xs ${
+                      isExpired
+                        ? 'border-slate-200/70 bg-slate-50/75 text-slate-500'
+                        : 'border-slate-200/80 bg-white/95'
+                    } ${
                       isMenuOpen ? 'z-30' : 'z-0'
                     }`}
                   >
@@ -1147,12 +1152,19 @@ export const DeadlineHub: React.FC<DeadlineHubProps> = ({
                             <h4
                               className={`text-sm sm:text-[15px] ${
                                 hasEmphasis ? 'font-normal' : 'font-bold'
-                              } text-slate-900 leading-snug line-clamp-2 break-words`}
+                              } ${
+                                isExpired ? 'text-slate-500' : 'text-slate-900'
+                              } leading-snug line-clamp-2 break-words`}
                             >
                               {hasEmphasis
                                 ? titleSegments.map((seg, idx) =>
                                     seg.emphasized ? (
-                                      <strong key={idx} className="font-bold text-slate-950">
+                                      <strong
+                                        key={idx}
+                                        className={`font-bold ${
+                                          isExpired ? 'text-slate-600' : 'text-slate-950'
+                                        }`}
+                                      >
                                         {seg.text}
                                       </strong>
                                     ) : (
@@ -1164,7 +1176,11 @@ export const DeadlineHub: React.FC<DeadlineHubProps> = ({
                           );
                         })()}
                         {record.description && (
-                          <p className="text-xs text-slate-600 leading-relaxed line-clamp-2 break-words">
+                          <p
+                            className={`text-xs ${
+                              isExpired ? 'text-slate-500' : 'text-slate-600'
+                            } leading-relaxed line-clamp-2 break-words`}
+                          >
                             {record.description}
                           </p>
                         )}
@@ -1172,17 +1188,37 @@ export const DeadlineHub: React.FC<DeadlineHubProps> = ({
 
                       {/* 4. Required Action / Instructions */}
                       {actionSnippet && (
-                        <div className="rounded-xl bg-slate-50 px-3 py-2.5 text-xs text-slate-700 leading-relaxed">
-                          <span className="font-semibold text-slate-900">Tindakan: </span>
+                        <div
+                          className={`rounded-xl px-3 py-2.5 text-xs leading-relaxed ${
+                            isExpired
+                              ? 'bg-slate-100/80 text-slate-500'
+                              : 'bg-slate-50 text-slate-700'
+                          }`}
+                        >
+                          <span
+                            className={`font-semibold ${
+                              isExpired ? 'text-slate-500' : 'text-slate-900'
+                            }`}
+                          >
+                            Tindakan:{' '}
+                          </span>
                           <span className="line-clamp-2 break-words">{actionSnippet}</span>
                         </div>
                       )}
 
                       {/* 5 & 6. Deadline Date/Time & Countdown / Urgency Indicator */}
-                      <div className="flex items-start gap-2 pt-0.5 text-xs text-slate-600">
+                      <div
+                        className={`flex items-start gap-2 pt-0.5 text-xs ${
+                          isExpired ? 'text-slate-500' : 'text-slate-600'
+                        }`}
+                      >
                         <CalendarClock className="w-4 h-4 text-slate-400 shrink-0 mt-0.5" />
                         <div className="min-w-0 space-y-0.5">
-                          <div className="font-semibold text-slate-900 tabular-nums">
+                          <div
+                            className={`font-semibold tabular-nums ${
+                              isExpired ? 'text-slate-500' : 'text-slate-900'
+                            }`}
+                          >
                             Tarikh Akhir: {formatDueDateDisplay(record.dueDate)}
                             {isValidIsoDate(record.dueDate)
                               ? ` · ${formatDueTimeDisplay(record.dueTime)}`
@@ -1200,14 +1236,22 @@ export const DeadlineHub: React.FC<DeadlineHubProps> = ({
                     </div>
 
                     {/* 7 & 8. Primary External Action + Lihat Butiran + Admin Controls */}
-                    <div className="pt-3 border-t border-slate-100 space-y-2.5">
+                    <div
+                      className={`pt-3 border-t space-y-2.5 ${
+                        isExpired ? 'border-slate-200/70' : 'border-slate-100'
+                      }`}
+                    >
                       <div className="flex items-center gap-2">
                         {record.actionUrl && (
                           <a
                             href={record.actionUrl}
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="flex-1 min-w-0 px-3.5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold inline-flex items-center justify-center gap-1.5 transition-colors whitespace-nowrap shadow-2xs"
+                            className={`flex-1 min-w-0 px-3.5 py-2.5 rounded-xl text-xs font-bold inline-flex items-center justify-center gap-1.5 transition-colors whitespace-nowrap shadow-2xs ${
+                              isExpired
+                                ? 'bg-slate-200/85 hover:bg-slate-300/85 text-slate-600'
+                                : 'bg-indigo-600 hover:bg-indigo-700 text-white'
+                            }`}
                           >
                             <span className="truncate">
                               {record.actionLabel || 'Buka Pautan Tindakan'}
@@ -1222,7 +1266,11 @@ export const DeadlineHub: React.FC<DeadlineHubProps> = ({
                             setOpenMenuId(null);
                             setDetailRecord(record);
                           }}
-                          className={`px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-xs font-semibold text-slate-700 cursor-pointer whitespace-nowrap ${
+                          className={`px-3.5 py-2.5 rounded-xl border text-xs font-semibold cursor-pointer whitespace-nowrap ${
+                            isExpired
+                              ? 'border-slate-200/80 bg-slate-50/70 hover:bg-slate-100 text-slate-500'
+                              : 'border-slate-200 bg-white hover:bg-slate-50 text-slate-700'
+                          } ${
                             record.actionUrl ? 'shrink-0' : 'flex-1'
                           }`}
                         >
