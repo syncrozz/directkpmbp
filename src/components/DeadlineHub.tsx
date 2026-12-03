@@ -734,7 +734,7 @@ export const DeadlineHub: React.FC<DeadlineHubProps> = ({
                 className="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold flex items-center gap-1.5 cursor-pointer shadow-xs transition-colors whitespace-nowrap shrink-0"
               >
                 <Sparkles className="w-3.5 h-3.5" />
-                <span>AI Deadline Capture</span>
+                <span>New Deadline</span>
               </button>
 
               {activePendingDraftCount > 0 && (
