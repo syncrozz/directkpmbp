@@ -30,8 +30,9 @@
 ### Environment Variable Classification (SES v4.5)
 
 - **REQUIRED (Manual in AI Studio):** *None.* AI Studio and local development run out-of-the-box without manual environment prompts (`firebase-applet-config.json` provides Firebase client/Auth verifier config, Chromium is auto-discovered, and Snapshot requests default to same-origin `/api/platform/snapshot`).
+- **MANAGED SECRET (Optional Feature):** `GEMINI_API_KEY` — managed via AI Studio **Settings > Secrets** (or Cloud Run Secret Manager) for server-side AI Deadline Capture (`POST /api/deadlines/extract`). Core app features boot and function normally even if unset.
 - **OPTIONAL (Safe defaults):** `PORT` (`3000` local / `8080` Docker), `NODE_ENV` (`development` local / `production` Docker), `DISABLE_HMR` (platform-managed).
-- **DEPLOYMENT-ONLY (Infrastructure-specific):** `ALLOWED_ORIGINS` (Cloud Run Production), `VITE_SNAPSHOT_API_BASE_URL` (Vercel Production).
+- **DEPLOYMENT-ONLY (Infrastructure-specific):** `ALLOWED_ORIGINS` (Cloud Run Production), `VITE_SNAPSHOT_API_BASE_URL` (Vercel Production), and for external Cloud Scheduler triggers on `POST /api/deadlines/auto-archive`: `AUTO_ARCHIVE_OIDC_AUDIENCE`, `AUTO_ARCHIVE_SCHEDULER_SA_EMAIL`, `AUTO_ARCHIVE_CRON_SECRET` (Master Admin UI/token triggers work without these).
 
 ### Cloud Run Snapshot Backend Environment Variables
 
