@@ -33,6 +33,21 @@ const FALLBACK_CLASS_FILES = [
 let inMemoryCache: StudentTimetable[] | null = null;
 
 /**
+ * Clear in-memory and localStorage caches for student timetables
+ */
+export function clearStudentTimetableCache(): void {
+  inMemoryCache = null;
+  if (typeof window !== 'undefined') {
+    try {
+      localStorage.removeItem(CACHE_STORAGE_KEY);
+      localStorage.removeItem(CACHE_TIMESTAMP_KEY);
+    } catch {
+      // Ignore storage errors
+    }
+  }
+}
+
+/**
  * Extract class code by removing image extensions
  */
 export function extractClassCode(fileName: string): string {

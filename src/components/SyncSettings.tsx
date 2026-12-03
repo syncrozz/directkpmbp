@@ -32,7 +32,10 @@ import {
   CheckCircle2,
   AlertTriangle,
   Sparkles,
-  Clock
+  Clock,
+  Calendar,
+  BookOpen,
+  FolderGit2
 } from 'lucide-react';
 import { Staff, StaffCommittee, AuthorizedAdmin } from '../types';
 import {
@@ -54,6 +57,8 @@ import {
 import { MASTER_ADMIN_EMAIL } from '../utils/adminAuthService';
 import { findDuplicateStaff, normalizeStaffName, normalizeStaffEmail } from '../utils/staffDeduplication';
 import { formatIC } from '../utils/icFormatter';
+import { clearStudentTimetableCache } from '../services/timetableService';
+import { clearLecturerTimetableCache } from '../services/lecturerTimetableService';
 
 export interface MaintenanceExecutionResult {
   ok: boolean;
@@ -142,8 +147,10 @@ export const SyncSettings: React.FC<SyncSettingsProps> = ({
     }
   };
 
-  // Importer states
+  // Importer & Admin Guide states
   const [showImporter, setShowImporter] = useState(true);
+  const [showTimetableGuide, setShowTimetableGuide] = useState(true);
+  const [timetableCacheCleared, setTimetableCacheCleared] = useState(false);
   const [importType, setImportType] = useState<'staff' | 'committee'>('staff');
   const [importMessage, setImportMessage] = useState('');
   const [isSavingImport, setIsSavingImport] = useState(false);
@@ -1536,6 +1543,152 @@ export const SyncSettings: React.FC<SyncSettingsProps> = ({
                     {importMessage}
                   </div>
                 )}
+              </div>
+            )}
+          </div>
+
+          {/* Panduan Kemas Kini Jadual Pelajar & Pensyarah (Sesi Semester Baharu) */}
+          <div className="p-4 md:p-5 bg-gradient-to-br from-sky-50/85 via-white to-indigo-50/70 rounded-2xl border border-sky-200/90 shadow-xs space-y-3 text-left">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-sky-100 pb-3">
+              <div>
+                <h4 className="text-xs md:text-sm font-extrabold text-slate-900 flex items-center gap-2">
+                  <Calendar className="w-4 h-4 text-sky-600 shrink-0" />
+                  <span>Panduan Tetapan Jadual Pelajar &amp; Pensyarah (Semester Baharu)</span>
+                </h4>
+                <p className="text-[11px] text-slate-500 font-medium mt-0.5">
+                  Rujukan pantas admin untuk mengemas kini fail imej jadual kelas pelajar &amp; pensyarah apabila bertukar sesi semester.
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setShowTimetableGuide(!showTimetableGuide)}
+                className="px-3 py-1.5 bg-sky-600 hover:bg-sky-700 text-white rounded-xl text-xs font-extrabold shadow-xs transition-all cursor-pointer shrink-0 self-start sm:self-auto flex items-center gap-1.5"
+              >
+                <BookOpen className="w-3.5 h-3.5" />
+                <span>{showTimetableGuide ? 'Tutup Panduan' : 'Buka Panduan'}</span>
+              </button>
+            </div>
+
+            {showTimetableGuide && (
+              <div className="space-y-3 pt-1">
+                {/* 2-Column Specification: Pelajar vs Pensyarah */}
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                  {/* Jadual Kelas Pelajar */}
+                  <div className="p-3.5 rounded-xl bg-white border border-sky-200/80 shadow-2xs space-y-2">
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="text-xs font-black text-sky-950">1. Jadual Kelas Pelajar</span>
+                      <span className="text-[10px] font-bold px-2 py-0.5 rounded-md bg-sky-100 text-sky-800">
+                        Subfolder Kelas
+                      </span>
+                    </div>
+                    <div className="text-[11px] text-slate-600 space-y-1.5 leading-relaxed">
+                      <div>
+                        <span className="font-bold text-slate-700">Lokasi GitHub:</span>{' '}
+                        <code className="px-1.5 py-0.5 rounded bg-slate-100 text-sky-900 font-mono text-[10.5px] break-all">
+                          TimeTable/Jadual Kelas Pelajar/
+                        </code>
+                      </div>
+                      <div>
+                        <span className="font-bold text-slate-700">Format &amp; Nama Fail:</span>{' '}
+                        Gunakan kod kelas rasmi seperti{' '}
+                        <code className="px-1 py-0.5 rounded bg-slate-100 font-mono text-[10.5px]">DIA1A.jpg</code>,{' '}
+                        <code className="px-1 py-0.5 rounded bg-slate-100 font-mono text-[10.5px]">DLM4B.jpg</code>,{' '}
+                        <code className="px-1 py-0.5 rounded bg-slate-100 font-mono text-[10.5px]">DCAT7A.jpg</code>{' '}
+                        (menyokong <code className="font-mono">.jpg</code>, <code className="font-mono">.png</code>, <code className="font-mono">.webp</code>).
+                      </div>
+                      <div>
+                        <span className="font-bold text-slate-700">Automasi:</span>{' '}
+                        Program (<code className="font-mono">DIA</code>, <code className="font-mono">DLM</code>, <code className="font-mono">DCAT</code>, <code className="font-mono">DLC</code>, <code className="font-mono">DLS</code>) dan nombor semester dijana automatik daripada nama fail. Padam fail kelas yang tidak aktif untuk semester baharu.
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Jadual Waktu Pensyarah */}
+                  <div className="p-3.5 rounded-xl bg-white border border-rose-200/80 shadow-2xs space-y-2">
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="text-xs font-black text-rose-950">2. Jadual Waktu Pensyarah</span>
+                      <span className="text-[10px] font-bold px-2 py-0.5 rounded-md bg-rose-100 text-rose-800">
+                        Akar TimeTable
+                      </span>
+                    </div>
+                    <div className="text-[11px] text-slate-600 space-y-1.5 leading-relaxed">
+                      <div>
+                        <span className="font-bold text-slate-700">Lokasi GitHub:</span>{' '}
+                        <code className="px-1.5 py-0.5 rounded bg-slate-100 text-rose-900 font-mono text-[10.5px] break-all">
+                          TimeTable/
+                        </code>
+                      </div>
+                      <div>
+                        <span className="font-bold text-slate-700">Format &amp; Nama Fail:</span>{' '}
+                        Mesti dinamakan dengan <strong>ID Staf</strong> rasmi huruf besar dalam format{' '}
+                        <code className="px-1 py-0.5 rounded bg-slate-100 font-mono text-[10.5px]">.jpg</code>, contoh:{' '}
+                        <code className="px-1 py-0.5 rounded bg-slate-100 font-mono text-[10.5px]">ST010.jpg</code>,{' '}
+                        <code className="px-1 py-0.5 rounded bg-slate-100 font-mono text-[10.5px]">ST089.jpg</code>.
+                      </div>
+                      <div>
+                        <span className="font-bold text-slate-700">Padanan Direktori:</span>{' '}
+                        Bagi pensyarah baharu, daftar rekod staf dalam direktori dahulu (atau import CSV) supaya ID staf sepadan dengan fail jadual yang dimuat naik.
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                {/* Step-by-step Workflow & Quick Actions */}
+                <div className="p-3.5 rounded-xl bg-white/95 border border-slate-200/90 space-y-2.5">
+                  <div className="text-[11.5px] font-extrabold text-slate-800">
+                    Langkah Kemas Kini Sesi Semester Baharu:
+                  </div>
+                  <ol className="list-decimal pl-4 space-y-1 text-[11px] text-slate-600 leading-relaxed">
+                    <li>
+                      Sediakan imej jadual terkini dan namakan fail mengikut konvensyen kod kelas (Pelajar) atau ID Staf <code className="font-mono text-[10.5px]">STxxx.jpg</code> (Pensyarah).
+                    </li>
+                    <li>
+                      Muat naik, ganti, atau padam fail lama terus ke branch <code className="font-mono text-[10.5px]">main</code> pada repositori aset GitHub (<code className="font-mono text-[10.5px]">syncrozz/syncrozz-assets</code>).
+                    </li>
+                    <li>
+                      Sistem menyimpan cache senarai jadual selama <strong>2 jam</strong>. Untuk kemas kini serta-merta, klik butang <strong>Kosongkan Cache Jadual</strong> di bawah atau tekan ikon <strong>Segerakkan Semula</strong> di tab Jadual Pelajar / Pensyarah.
+                    </li>
+                    <li>
+                      <em>(Pilihan)</em> Jika terdapat kod kelas atau ID pensyarah baharu, kemas kini senarai sandaran (<code className="font-mono text-[10.5px]">FALLBACK_CLASS_FILES</code> di <code className="font-mono text-[10.5px]">timetableService.ts</code> &amp; <code className="font-mono text-[10.5px]">FALLBACK_LECTURER_TIMETABLE_IDS</code> di <code className="font-mono text-[10.5px]">lecturerTimetableService.ts</code>) sebagai perlindungan luar talian.
+                    </li>
+                  </ol>
+
+                  <div className="pt-2 border-t border-slate-100 flex flex-wrap items-center gap-2">
+                    <a
+                      href="https://github.com/syncrozz/syncrozz-assets/tree/main/TimeTable"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="px-3 py-1.5 bg-slate-900 hover:bg-slate-800 text-white rounded-lg text-[11px] font-extrabold inline-flex items-center gap-1.5 transition-all"
+                    >
+                      <FolderGit2 className="w-3.5 h-3.5" />
+                      <span>Buka Arkib GitHub TimeTable</span>
+                      <ExternalLink className="w-3 h-3 opacity-80" />
+                    </a>
+
+                    <button
+                      type="button"
+                      onClick={() => {
+                        clearStudentTimetableCache();
+                        clearLecturerTimetableCache();
+                        setTimetableCacheCleared(true);
+                        setTimeout(() => setTimetableCacheCleared(false), 3000);
+                      }}
+                      className="px-3 py-1.5 bg-sky-50 hover:bg-sky-100 text-sky-900 border border-sky-200 rounded-lg text-[11px] font-extrabold inline-flex items-center gap-1.5 transition-all cursor-pointer"
+                    >
+                      {timetableCacheCleared ? (
+                        <>
+                          <Check className="w-3.5 h-3.5 text-emerald-600" />
+                          <span className="text-emerald-800">Cache Jadual Dikosongkan!</span>
+                        </>
+                      ) : (
+                        <>
+                          <RefreshCw className="w-3.5 h-3.5 text-sky-600" />
+                          <span>Kosongkan Cache Jadual (Pelajar &amp; Pensyarah)</span>
+                        </>
+                      )}
+                    </button>
+                  </div>
+                </div>
               </div>
             )}
           </div>

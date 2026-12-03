@@ -25,6 +25,21 @@ export const FALLBACK_LECTURER_TIMETABLE_IDS: string[] = [
 
 let inMemoryAvailableIds: Set<string> | null = null;
 
+/**
+ * Clear in-memory and localStorage caches for lecturer timetables
+ */
+export function clearLecturerTimetableCache(): void {
+  inMemoryAvailableIds = null;
+  if (typeof window !== 'undefined') {
+    try {
+      localStorage.removeItem(CACHE_KEY);
+      localStorage.removeItem(CACHE_TS_KEY);
+    } catch {
+      // Ignore storage errors
+    }
+  }
+}
+
 export interface LecturerTimetableItem {
   staff: Staff;
   staffId: string;
