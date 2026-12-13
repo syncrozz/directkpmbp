@@ -45,7 +45,7 @@ export function getSemesterTheme(semesterStr?: string, classCode?: string): Seme
     if (match) semNum = match[0];
   }
   if (!semNum && classCode) {
-    const match = classCode.match(/[A-Za-z]+(\d+)/);
+    const match = classCode.match(/[A-Za-z]+\s*(\d+)/);
     if (match) semNum = match[1];
   }
 

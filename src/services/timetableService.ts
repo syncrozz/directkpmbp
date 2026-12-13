@@ -63,10 +63,10 @@ export function extractProgram(classCode: string): string {
 }
 
 /**
- * Extract semester number (e.g. DIA4A -> Semester 4)
+ * Extract semester number (e.g. DIA4A / DIA 4A -> Semester 4)
  */
 export function extractSemester(classCode: string): string {
-  const match = classCode.match(/^[A-Za-z]+(\d+)/);
+  const match = classCode.match(/^[A-Za-z]+\s*(\d+)/);
   return match ? `Semester ${match[1]}` : 'Umum';
 }
 
