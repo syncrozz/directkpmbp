@@ -871,7 +871,8 @@ export function resolveSnapshotEndpointUrl(
  */
 export async function requestPlatformHomepageSnapshot(
   targetUrl: string,
-  existingThumbnailUrl?: string
+  existingThumbnailUrl?: string,
+  options?: { forceUpload?: boolean }
 ): Promise<HomepageSnapshotUploadResult> {
   if (!auth.currentUser) {
     return {
@@ -904,7 +905,7 @@ export async function requestPlatformHomepageSnapshot(
   }
 
   const controller = new AbortController();
-  const timeout = setTimeout(() => controller.abort(), 25000);
+  const timeout = setTimeout(() => controller.abort(), 28000);
 
   let json: any;
   try {
@@ -992,9 +993,11 @@ export async function requestPlatformHomepageSnapshot(
   const fullPath = getPlatformStoragePath(subPath);
   const generatedAt = new Date().toISOString();
 
-  // Avoid duplicate uploads when identical content hash already matches existing or cached URL
+  // Avoid duplicate uploads when identical content hash already matches existing or cached URL,
+  // unless caller explicitly requests a fresh upload (e.g. manual "Jana Semula Snapshot" repair).
+  const forceUpload = Boolean(options?.forceUpload);
   const existingPath = extractPlatformStoragePath(existingThumbnailUrl);
-  if (existingPath === fullPath && existingThumbnailUrl) {
+  if (!forceUpload && existingPath === fullPath && existingThumbnailUrl) {
     snapshotUrlCache.set(fullPath, existingThumbnailUrl);
     return {
       ok: true,
@@ -1010,7 +1013,7 @@ export async function requestPlatformHomepageSnapshot(
     };
   }
 
-  const cachedUrl = snapshotUrlCache.get(fullPath);
+  const cachedUrl = !forceUpload ? snapshotUrlCache.get(fullPath) : undefined;
   if (cachedUrl) {
     return {
       ok: true,

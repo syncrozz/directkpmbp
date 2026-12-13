@@ -23,11 +23,11 @@ export const SNAPSHOT_OUTPUT = { width: 640, height: 360, format: 'webp' as cons
 const MAX_CONCURRENT_CAPTURES = 2;
 const MAX_QUEUED_CAPTURES = 4;
 const MAX_REDIRECT_HOPS = 5;
-const NAVIGATION_TIMEOUT_MS = 10000;
+const NAVIGATION_TIMEOUT_MS = 14000;
 const NETWORK_SETTLE_TIMEOUT_MS = 2200;
 const FONT_SETTLE_TIMEOUT_MS = 1200;
 const VISUAL_SETTLE_DELAY_MS = 600;
-const HARD_CAPTURE_DEADLINE_MS = 16000;
+const HARD_CAPTURE_DEADLINE_MS = 20000;
 const MAX_RAW_SCREENSHOT_BYTES = 15 * 1024 * 1024;
 const MAX_OUTPUT_BYTES_LIMIT = 5 * 1024 * 1024;
 const TARGET_OUTPUT_KB_BYTES = 100 * 1024;
@@ -200,7 +200,10 @@ async function optimizeScreenshotToWebp(rawPng: Buffer): Promise<{
   };
 }
 
-async function executeSnapshotCapture(validatedHref: string): Promise<HomepageSnapshotResult> {
+async function executeSnapshotCapture(
+  validatedHref: string,
+  options: { ignoreHTTPSErrors?: boolean } = {}
+): Promise<HomepageSnapshotResult> {
   const startedAt = Date.now();
   const executablePath = resolveChromiumExecutablePath();
   if (!executablePath) {
@@ -245,7 +248,7 @@ async function executeSnapshotCapture(validatedHref: string): Promise<HomepageSn
       deviceScaleFactor: 1,
       javaScriptEnabled: true,
       acceptDownloads: false,
-      ignoreHTTPSErrors: false,
+      ignoreHTTPSErrors: Boolean(options.ignoreHTTPSErrors),
       locale: 'ms-MY',
       userAgent:
         'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36',
@@ -489,7 +492,19 @@ export async function captureHomepageSnapshot(rawUrl: string): Promise<HomepageS
     }
 
     try {
-      return await executeSnapshotCapture(normalizedHref);
+      const strictResult = await executeSnapshotCapture(normalizedHref, { ignoreHTTPSErrors: false });
+      if ('error' in strictResult && strictResult.code === 'CAPTURE_FAILED') {
+        const lowerErr = strictResult.error.toLowerCase();
+        const isTlsCertError =
+          lowerErr.includes('err_cert') ||
+          lowerErr.includes('err_ssl') ||
+          lowerErr.includes('certificate') ||
+          lowerErr.includes('tls');
+        if (isTlsCertError) {
+          return await executeSnapshotCapture(normalizedHref, { ignoreHTTPSErrors: true });
+        }
+      }
+      return strictResult;
     } finally {
       releaseCaptureSlot();
     }

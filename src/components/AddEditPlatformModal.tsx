@@ -402,13 +402,26 @@ export const AddEditPlatformModal: React.FC<AddEditPlatformModalProps> = ({
     setUrl(formattedUrl);
     if (snapshotInFlightRef.current === formattedUrl) return;
 
+    const hasWorkingThumbnail = Boolean(
+      thumbnailUrl.trim() &&
+        !previewThumbFailed &&
+        (thumbnailSource === 'homepage_snapshot' ||
+          thumbnailSource === 'custom_upload' ||
+          thumbnailSource === 'og_image')
+    );
+
     try {
       setIsGeneratingSnapshot(true);
       snapshotInFlightRef.current = formattedUrl;
       setErrorMessage(null);
+      setSnapshotFailedFallbackApplied(false);
       setSnapshotNotice(null);
 
-      const snapOutcome = await requestPlatformHomepageSnapshot(formattedUrl, thumbnailUrl);
+      const snapOutcome = await requestPlatformHomepageSnapshot(
+        formattedUrl,
+        thumbnailUrl,
+        { forceUpload: previewThumbFailed }
+      );
       if ('thumbnailUrl' in snapOutcome) {
         if (!snapOutcome.reusedExisting) {
           sessionUploadedUrlsRef.current.add(snapOutcome.thumbnailUrl);
@@ -420,9 +433,19 @@ export const AddEditPlatformModal: React.FC<AddEditPlatformModalProps> = ({
         setSnapshotNotice(null);
         setPreviewThumbFailed(false);
         setManuallyModified((prev) => ({ ...prev, thumbnailUrl: false }));
+        setDetectState('success');
+        setDetectStatus('Snapshot halaman utama (WebP 640x360) berjaya dijana semula.');
+        setDetectError(null);
       } else {
-        console.warn('[PlatformSnapshot] Regenerate failed, applying fallback:', snapOutcome.code, snapOutcome.error);
-        applyFallbackThumbnail(detectedMeta, snapOutcome.error, logoUrl);
+        console.warn('[PlatformSnapshot] Regenerate failed:', snapOutcome.code, snapOutcome.error);
+        if (hasWorkingThumbnail) {
+          setSnapshotFailedFallbackApplied(true);
+          setSnapshotNotice(`${snapOutcome.error} Thumbnail sedia ada dikekalkan.`);
+        } else {
+          applyFallbackThumbnail(detectedMeta, snapOutcome.error, logoUrl);
+        }
+        setDetectState('partial');
+        setDetectStatus('Jana semula snapshot gagal — semak amaran di bahagian Thumbnail Kad.');
       }
     } finally {
       snapshotInFlightRef.current = null;
@@ -968,10 +991,23 @@ export const AddEditPlatformModal: React.FC<AddEditPlatformModalProps> = ({
                 </div>
 
                 {snapshotFailedFallbackApplied && (
-                  <div className="p-2 bg-amber-50 border border-amber-200 rounded-xl text-[11px] font-semibold text-amber-900 space-y-0.5">
-                    <div className="flex items-center gap-1.5 font-extrabold">
-                      <AlertTriangle className="w-3.5 h-3.5 text-amber-600 shrink-0" />
-                      <span>Snapshot Failed — Fallback Applied</span>
+                  <div className="p-2.5 bg-amber-50 border border-amber-200 rounded-xl text-[11px] font-semibold text-amber-900 space-y-1">
+                    <div className="flex items-center justify-between gap-2">
+                      <div className="flex items-center gap-1.5 font-extrabold">
+                        <AlertTriangle className="w-3.5 h-3.5 text-amber-600 shrink-0" />
+                        <span>Snapshot Failed — Fallback Applied</span>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setSnapshotFailedFallbackApplied(false);
+                          setSnapshotNotice(null);
+                        }}
+                        aria-label="Tutup amaran snapshot"
+                        className="text-amber-700 hover:text-amber-950 p-0.5 rounded-md hover:bg-amber-100/80 transition-colors cursor-pointer shrink-0"
+                      >
+                        <X className="w-3.5 h-3.5" />
+                      </button>
                     </div>
                     {snapshotNotice && (
                       <p className="text-[10px] text-amber-800 leading-snug">{snapshotNotice}</p>
@@ -1001,17 +1037,17 @@ export const AddEditPlatformModal: React.FC<AddEditPlatformModalProps> = ({
                   onChange={handleThumbnailUpload}
                 />
 
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                <div className="grid grid-cols-1 gap-2">
                   <button
                     type="button"
                     onClick={handleRegenerateSnapshot}
                     disabled={isGeneratingSnapshot || isDetecting || !url.trim()}
-                    className="w-full px-3 py-2 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 text-emerald-800 rounded-xl text-xs font-extrabold flex items-center justify-center gap-1.5 transition-all cursor-pointer disabled:opacity-50"
+                    className="w-full px-3 py-2 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 text-emerald-800 rounded-xl text-xs font-extrabold flex items-center justify-center gap-1.5 whitespace-nowrap transition-all cursor-pointer disabled:opacity-50"
                   >
                     {isGeneratingSnapshot ? (
-                      <Loader2 className="w-3.5 h-3.5 animate-spin text-emerald-700" />
+                      <Loader2 className="w-3.5 h-3.5 animate-spin text-emerald-700 shrink-0" />
                     ) : (
-                      <RefreshCw className="w-3.5 h-3.5 text-emerald-700" />
+                      <RefreshCw className="w-3.5 h-3.5 text-emerald-700 shrink-0" />
                     )}
                     <span>Jana Semula Snapshot</span>
                   </button>
@@ -1020,12 +1056,12 @@ export const AddEditPlatformModal: React.FC<AddEditPlatformModalProps> = ({
                     type="button"
                     onClick={() => thumbFileInputRef.current?.click()}
                     disabled={isUploadingThumbnail || isGeneratingSnapshot}
-                    className="w-full px-3 py-2 bg-white hover:bg-slate-100 border border-slate-200 text-slate-700 rounded-xl text-xs font-extrabold flex items-center justify-center gap-1.5 transition-all cursor-pointer disabled:opacity-50"
+                    className="w-full px-3 py-2 bg-white hover:bg-slate-100 border border-slate-200 text-slate-700 rounded-xl text-xs font-extrabold flex items-center justify-center gap-1.5 whitespace-nowrap transition-all cursor-pointer disabled:opacity-50"
                   >
                     {isUploadingThumbnail ? (
-                      <Loader2 className="w-3.5 h-3.5 animate-spin text-indigo-600" />
+                      <Loader2 className="w-3.5 h-3.5 animate-spin text-indigo-600 shrink-0" />
                     ) : (
-                      <Upload className="w-3.5 h-3.5 text-indigo-600" />
+                      <Upload className="w-3.5 h-3.5 text-indigo-600 shrink-0" />
                     )}
                     <span>Guna Imej Sendiri</span>
                   </button>
