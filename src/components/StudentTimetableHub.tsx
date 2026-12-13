@@ -38,6 +38,32 @@ export interface SemesterTheme {
   dotColor: string;
 }
 
+export function getSemesterSortOrder(semester?: string): number {
+  if (!semester) return Number.POSITIVE_INFINITY;
+  const trimmed = semester.trim();
+  if (!trimmed || trimmed.toLowerCase() === 'umum') {
+    return Number.POSITIVE_INFINITY;
+  }
+  const match = trimmed.match(/\d+/);
+  if (!match) return Number.POSITIVE_INFINITY;
+  const num = parseInt(match[0], 10);
+  return Number.isFinite(num) && num > 0 ? num : Number.POSITIVE_INFINITY;
+}
+
+export function sortTimetablesBySemester(list: StudentTimetable[]): StudentTimetable[] {
+  return [...list].sort((a, b) => {
+    const semA = getSemesterSortOrder(a.semester);
+    const semB = getSemesterSortOrder(b.semester);
+    if (semA !== semB) {
+      return semA - semB;
+    }
+    return a.classCode.localeCompare(b.classCode, undefined, {
+      numeric: true,
+      sensitivity: 'base',
+    });
+  });
+}
+
 export function getSemesterTheme(semesterStr?: string, classCode?: string): SemesterTheme {
   let semNum = '';
   if (semesterStr) {
@@ -295,10 +321,13 @@ export const StudentTimetableHub: React.FC<StudentTimetableHubProps> = ({
     }
   }, [programs, selectedProgram]);
 
-  // Filtered timetable records by selected program
+  // Filtered and semester-sorted timetable records by selected program
   const filteredTimetables = useMemo(() => {
-    if (selectedProgram === 'Semua') return timetables;
-    return timetables.filter((item) => item.program === selectedProgram);
+    const base =
+      selectedProgram === 'Semua'
+        ? [...timetables]
+        : timetables.filter((item) => item.program === selectedProgram);
+    return sortTimetablesBySemester(base);
   }, [timetables, selectedProgram]);
 
   // Select class
