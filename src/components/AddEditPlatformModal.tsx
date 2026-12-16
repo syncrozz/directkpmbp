@@ -332,11 +332,22 @@ export const AddEditPlatformModal: React.FC<AddEditPlatformModalProps> = ({
           setManuallyModified((prev) => ({ ...prev, thumbnailUrl: false }));
         } else {
           console.warn('[PlatformSnapshot] Fallback applied:', snapOutcome.code, snapOutcome.error);
-          if (!manuallyModified.thumbnailUrl) {
+          const hasWorkingThumbnail = Boolean(
+            thumbnailUrl.trim() &&
+              !previewThumbFailed &&
+              (thumbnailSource === 'homepage_snapshot' ||
+                thumbnailSource === 'custom_upload' ||
+                thumbnailSource === 'og_image')
+          );
+          if (!manuallyModified.thumbnailUrl && !hasWorkingThumbnail) {
             applyFallbackThumbnail(latestMeta, snapOutcome.error, resolvedLogo);
           } else {
             setSnapshotFailedFallbackApplied(true);
-            setSnapshotNotice(snapOutcome.error);
+            setSnapshotNotice(
+              hasWorkingThumbnail
+                ? `${snapOutcome.error} Thumbnail sedia ada dikekalkan.`
+                : snapOutcome.error
+            );
           }
         }
       } else if (metaOutcome.ok && !manuallyModified.thumbnailUrl && !thumbnailUrl.trim()) {

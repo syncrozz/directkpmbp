@@ -739,6 +739,16 @@ export async function uploadPlatformAsset(
   } catch (err: any) {
     const code = err?.code || '';
     const msg = String(err?.message || '');
+    const lowerMsg = msg.toLowerCase();
+    if (
+      lowerMsg.includes('402') ||
+      lowerMsg.includes('billing') ||
+      lowerMsg.includes('delinquent')
+    ) {
+      throw new Error(
+        `Akaun bil Google Cloud bagi projek Firebase (${effectiveFirebaseConfig.projectId}) dinyahaktifkan/tertunggak (HTTP 402). Sila aktifkan semula bil di Google Cloud Console untuk menggunakan Firebase Storage.`
+      );
+    }
     if (code === 'storage/unauthorized') {
       throw new Error('Muat naik ditolak oleh Storage Rules (storage/unauthorized). Pastikan akaun pentadbir disahkan dan storage.rules telah diterbitkan.');
     }
@@ -1070,6 +1080,18 @@ export async function requestPlatformHomepageSnapshot(
   } catch (err: any) {
     const code = err?.code || 'STORAGE_UPLOAD_FAILED';
     const msg = String(err?.message || '');
+    const lowerMsg = msg.toLowerCase();
+    if (
+      lowerMsg.includes('402') ||
+      lowerMsg.includes('billing') ||
+      lowerMsg.includes('delinquent')
+    ) {
+      return {
+        ok: false,
+        code: 'BILLING_DISABLED',
+        error: `Firebase Storage (${effectiveFirebaseConfig.storageBucket}) disekat oleh HTTP 402: akaun bil projek Google Cloud dinyahaktifkan/tertunggak (delinquent). Sila aktifkan semula bil di Google Cloud Console.`,
+      };
+    }
     if (code === 'storage/unauthorized') {
       return {
         ok: false,
