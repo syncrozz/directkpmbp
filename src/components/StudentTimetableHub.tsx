@@ -20,6 +20,7 @@ import {
   fetchStudentTimetables, 
   EXCLUDED_PROGRAMS
 } from '../services/timetableService';
+import { withDownloadPrefix } from '../utils/downloadFilename';
 
 interface StudentTimetableHubProps {
   initialClassCode?: string;
@@ -345,6 +346,7 @@ export const StudentTimetableHub: React.FC<StudentTimetableHubProps> = ({
   // Download handler
   const handleDownload = async () => {
     if (!selectedTimetable) return;
+    const downloadFileName = withDownloadPrefix(selectedTimetable.fileName);
     try {
       setDownloading(true);
       const response = await fetch(selectedTimetable.imageUrl);
@@ -352,7 +354,7 @@ export const StudentTimetableHub: React.FC<StudentTimetableHubProps> = ({
       const blobUrl = window.URL.createObjectURL(blob);
       const link = document.createElement('a');
       link.href = blobUrl;
-      link.download = selectedTimetable.fileName;
+      link.download = downloadFileName;
       document.body.appendChild(link);
       link.click();
       document.body.removeChild(link);
@@ -362,7 +364,7 @@ export const StudentTimetableHub: React.FC<StudentTimetableHubProps> = ({
       const link = document.createElement('a');
       link.href = selectedTimetable.imageUrl;
       link.target = '_blank';
-      link.download = selectedTimetable.fileName;
+      link.download = downloadFileName;
       link.click();
     } finally {
       setDownloading(false);

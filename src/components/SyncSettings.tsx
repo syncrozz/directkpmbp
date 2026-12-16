@@ -57,6 +57,7 @@ import {
 import { MASTER_ADMIN_EMAIL } from '../utils/adminAuthService';
 import { findDuplicateStaff, normalizeStaffName, normalizeStaffEmail } from '../utils/staffDeduplication';
 import { formatIC } from '../utils/icFormatter';
+import { withDownloadPrefix } from '../utils/downloadFilename';
 import { clearStudentTimetableCache } from '../services/timetableService';
 import { clearLecturerTimetableCache } from '../services/lecturerTimetableService';
 
@@ -106,7 +107,7 @@ function downloadCSVFile(csvContent: string, fileName: string) {
   const url = URL.createObjectURL(blob);
   const link = document.createElement('a');
   link.setAttribute('href', url);
-  link.setAttribute('download', fileName);
+  link.setAttribute('download', withDownloadPrefix(fileName));
   document.body.appendChild(link);
   link.click();
   document.body.removeChild(link);

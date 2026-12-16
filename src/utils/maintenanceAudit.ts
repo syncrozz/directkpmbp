@@ -9,6 +9,8 @@
  * phone, personal emails, or vehicle plates).
  */
 
+import { withDownloadPrefix } from './downloadFilename';
+
 export type MaintenanceOperationType =
   | 'CLEANUP_DUPLICATES'
   | 'RESET_STAFF'
@@ -120,7 +122,7 @@ export function downloadMaintenanceBackupJson(
     const link = document.createElement('a');
     const dateStamp = new Date().toISOString().replace(/[:.]/g, '-').slice(0, 19);
     link.setAttribute('href', url);
-    link.setAttribute('download', `${filenamePrefix}_${dateStamp}.json`);
+    link.setAttribute('download', withDownloadPrefix(`${filenamePrefix}_${dateStamp}.json`));
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);

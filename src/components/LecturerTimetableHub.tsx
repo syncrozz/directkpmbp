@@ -28,6 +28,7 @@ import {
 } from '../services/lecturerTimetableService';
 import { StaffAvatar } from './StaffAvatar';
 import { getShortName } from '../utils/shortName';
+import { withDownloadPrefix } from '../utils/downloadFilename';
 
 interface LecturerTimetableHubProps {
   staffList: Staff[];
@@ -188,7 +189,9 @@ export const LecturerTimetableHub: React.FC<LecturerTimetableHubProps> = ({
       const blobUrl = window.URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = blobUrl;
-      a.download = `Jadual_${currentStaffId}_${(selectedStaff?.Nama || 'Pensyarah').replace(/\s+/g, '_')}.jpg`;
+      a.download = withDownloadPrefix(
+        `Jadual_${currentStaffId}_${(selectedStaff?.Nama || 'Pensyarah').replace(/\s+/g, '_')}.jpg`
+      );
       document.body.appendChild(a);
       a.click();
       document.body.removeChild(a);
